@@ -1,0 +1,141 @@
+/* Pure Black · CORUN × Amorin: página de entrada do resultado. Identidade do anúncio aprovado (laranja, creme, Anton respingado,
+   faixa rasgada e pinceladas da placa) por cima da base da página do concurso (base.css). */
+@font-face{font-family:"PB Mont";src:url("m/montserrat-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"PB Mont";src:url("m/montserrat-700.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--lar:#fc5a0a;--cre:#f2e4ca;--pre:#120e0c;--apag:#d6c8b0;--chao:#0c0908}
+body{background:var(--chao)}
+.anton{font-family:"PB Pure","Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
+.mont{font-family:"PB Mont","PB Interface",system-ui,sans-serif}
+.cre{color:var(--cre)}.lar{color:var(--lar)}
+.resp{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-repeat:no-repeat;background-size:100% 100%}
+
+/* ---------- entrada ---------- */
+.hero{position:relative;overflow:hidden;background:var(--chao);isolation:isolate}
+.hero-bg{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max(100%,760px);max-width:1500px;aspect-ratio:1122/470;
+  background:url("m/cena-trofeu.webp") center top/100% auto no-repeat;opacity:.9;z-index:0;
+  -webkit-mask-image:linear-gradient(#000 30%,transparent 96%);mask-image:linear-gradient(#000 30%,transparent 96%)}
+.hero::before{content:"";position:absolute;left:0;top:0;width:min(40vw,400px);aspect-ratio:620/170;background:url("m/pincelada-topo.webp") left top/100% auto no-repeat;z-index:1;pointer-events:none}
+.hero::after{content:"";position:absolute;right:0;bottom:0;width:min(34vw,300px);aspect-ratio:400/160;background:url("m/pincelada-pe.webp") right bottom/100% auto no-repeat;z-index:1;pointer-events:none}
+.hero-in{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:14px 14px 34px}
+.hero .top{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0 16px}
+.hero .top img.corun{height:22px;width:auto}
+.hero .top img.amorin{height:38px;width:auto}
+.hero .top .x{color:var(--apag);font-size:14px}
+.hero-pb{display:inline-block;font-size:clamp(30px,8.4vw,50px);color:var(--cre);margin:0 0 0 4px}
+.hero-traco{display:block;width:clamp(170px,46vw,330px);height:auto;margin:2px 0 0 2px}
+.hero-t{display:block;font-size:clamp(58px,19.4vw,150px);color:var(--lar);margin:10px 0 0 2px;line-height:.92}
+.hero-t span{display:inline-block}
+.hero-sub{font:700 clamp(12.5px,3.3vw,17px)/1.3 "PB Mont",system-ui,sans-serif;color:var(--cre);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 0 6px}
+
+.palco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.5fr) minmax(0,1fr);align-items:start;margin:24px auto 0;max-width:720px}
+.vc{position:relative;z-index:2;min-width:0;text-decoration:none;color:inherit;display:block;animation:flutua 6.5s ease-in-out infinite alternate}
+.vc.b{animation-delay:-3.2s}
+.vc-foto{position:relative;aspect-ratio:3/4;border:3px solid var(--cre);background:#000;box-shadow:0 18px 40px rgba(0,0,0,.7);overflow:hidden}
+.vc-foto img.obra{width:100%;height:100%;object-fit:cover;display:block}
+.vc-foto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(rgba(8,6,5,0),rgba(8,6,5,.8) 55%,rgba(8,6,5,.95))}
+.vc-num{position:absolute;left:0;right:0;bottom:6%;z-index:1;text-align:center;font-size:clamp(23px,6.5vw,50px);color:var(--cre);white-space:nowrap}
+.vc-num span{display:inline-block}
+.vc-perfil{position:absolute;left:-8px;top:-8px;z-index:2;width:clamp(42px,11.5vw,82px);height:auto;aspect-ratio:1;border-radius:50%;border:3px solid var(--cre);object-fit:cover;object-position:center 30%;background:#000;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.faixa{display:block;background:var(--lar);color:var(--pre);text-align:center;background-size:100% 100%}
+.vc .faixa{margin:12px -4px 0;padding:.36em .2em .3em;font-size:clamp(17px,4.9vw,36px);white-space:nowrap}
+.vc-ig{display:block;text-align:center;font:700 clamp(13.5px,3.5vw,22px)/1.2 "PB Mont",system-ui,sans-serif;color:var(--cre);margin-top:10px;overflow-wrap:anywhere}
+.vc-cid{display:block;text-align:center;font:600 clamp(12.5px,3.1vw,17px)/1.25 "PB Mont",system-ui,sans-serif;color:var(--apag);margin-top:3px}
+.vc-ver{display:block;text-align:center;font:700 clamp(12.5px,3vw,15px)/1.2 "PB Mont",system-ui,sans-serif;color:var(--lar);margin-top:8px;text-decoration:underline;text-underline-offset:3px}
+.trofeu{position:relative;z-index:3;margin:-5% -7.5% 0;animation:flutua 8s ease-in-out infinite alternate;animation-delay:-2s;filter:drop-shadow(0 18px 26px rgba(0,0,0,.85))}
+.trofeu img{display:block;width:100%;height:auto}
+.trofeu::before{content:"";position:absolute;left:50%;top:44%;width:200%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(252,90,10,.22),rgba(252,90,10,0));z-index:-1}
+@keyframes flutua{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.vc,.trofeu{animation:none}}
+.hero-acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;font:700 15px/1.2 "PB Mont",system-ui,sans-serif;text-decoration:none;border:2px solid var(--cre);color:var(--cre);background:rgba(12,9,8,.88)}
+.bt.cheio{background:var(--lar);border-color:var(--lar);color:var(--pre)}
+.bt:hover{filter:brightness(1.1)}.bt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (min-width:760px){.vc-foto{border-width:5px}.vc-perfil{left:-14px;top:-14px;border-width:4px}.vc .faixa{margin:16px -8px 0}}
+@media (min-width:960px){
+  .hero-in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-areas:"top top" "tit palco" "acoes palco";column-gap:48px;padding:20px 28px 60px}
+  .hero .top{grid-area:top;padding-bottom:26px}
+  .hero-tit{grid-area:tit;align-self:end}
+  .palco{grid-area:palco;margin:6px 0 0;max-width:none}
+  .hero-in > .hero-acoes{grid-area:acoes;align-self:start;justify-content:flex-start;margin-top:28px}
+  .hero-t{font-size:clamp(64px,7.4vw,96px)}
+  .vc-num{font-size:clamp(34px,3.6vw,46px)}.vc .faixa{font-size:clamp(26px,2.7vw,34px)}
+  .vc-ig{font-size:20px}.vc-cid{font-size:16px}.vc-ver{font-size:15px}.vc-perfil{width:76px}
+  .hero::after{right:auto;left:0;transform:scaleX(-1)}
+}
+
+/* ---------- aviso ---------- */
+.corpo{max-width:860px;margin:0 auto;padding:0 20px 60px}
+.aviso{position:relative;margin:34px 0 0;padding:0 0 26px;background:#15100d;border:1px solid rgba(242,228,202,.16)}
+.aviso .faixa{font-size:clamp(20px,5.4vw,30px);padding:.42em .4em .36em}
+.aviso-in{padding:22px 20px 0}
+.aviso h2{font-size:clamp(40px,12.4vw,92px);margin:0;line-height:.95;border:0;padding:0}
+.aviso h2 span{display:inline-block}
+.aviso .porque{font-size:clamp(21px,6vw,38px);color:var(--cre);margin:10px 0 0}
+.aviso p.t{font:600 17px/1.5 "PB Mont",system-ui,sans-serif;color:var(--cre);margin:18px 0 0;max-width:62ch}
+.aviso p.t strong{font-weight:700;color:#fff}
+.aviso .hero-acoes{justify-content:flex-start;margin-top:20px}
+
+/* ---------- passos ---------- */
+.passos{display:grid;gap:14px;margin-top:18px}
+@media (min-width:760px){.passos{grid-template-columns:repeat(3,1fr)}}
+.passo{background:#15100d;border:1px solid rgba(242,228,202,.16);padding:0 0 18px}
+.passo .faixa{font-size:19px;padding:.42em .4em .36em}
+.passo svg{display:block;width:100%;height:auto;margin:16px 0 0;padding:0 16px;box-sizing:border-box}
+.passo h3{font-family:"PB Pure","Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(34px,9vw,44px);line-height:.98;margin:14px 16px 0;color:var(--cre);letter-spacing:.01em}
+@media (min-width:760px){.passo h3{font-size:clamp(28px,3.9vw,36px)}}
+.passo h3 b{font-weight:400;color:var(--lar);display:block}
+.passo p{font:600 15.5px/1.5 "PB Mont",system-ui,sans-serif;color:var(--cre);margin:12px 16px 0}
+.passo p + p{color:var(--apag)}
+
+/* ---------- placar e júri ---------- */
+.corpo section > h3{font:700 20px/1.25 "PB Mont",system-ui,sans-serif;color:var(--cre);margin:34px 0 10px}
+.corpo .stat,.corpo .tscroll,.corpo .reg div{border-radius:0}
+.corpo .stat b{font-family:"PB Pure","Anton",Impact,sans-serif;font-weight:400;font-size:40px;color:var(--cre);letter-spacing:.01em}
+tr.fora td s{text-decoration-thickness:2px;text-decoration-color:var(--crit)}
+tr.fora td{color:var(--muted)}
+table tr.oculta,table.rsp tr.oculta{display:none}
+table.aberta tr.oculta{display:table-row}
+#tbPop td:first-child,#tbPop th:first-child{width:1%;white-space:nowrap}
+.mais{margin-top:14px}
+.mais .bt{cursor:pointer;min-height:44px;padding:10px 18px}
+.pill.lar{background:var(--lar);color:var(--pre);border-color:var(--lar)}
+.jur{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px;padding:0;list-style:none}
+.jur li{border:1px solid var(--line);padding:10px 14px;font:700 15px/1.2 "PB Mont",system-ui,sans-serif;color:var(--cre);background:var(--card)}
+.jur li small{display:block;font-weight:600;color:var(--muted);font-size:12.5px;margin-bottom:3px;letter-spacing:.04em;text-transform:uppercase}
+td.nj{white-space:nowrap;font-variant-numeric:tabular-nums}
+.nj .q{display:inline-flex;gap:11px}
+.nj i{font-style:normal;display:inline-block;min-width:1.3em;text-align:right}
+/* computador largo: a tabela do júri sai da coluna para caber inteira; tela média: somem as médias por critério (as notas dos jurados ficam) */
+#tbPop td:nth-child(2),#tbJuri td:nth-child(2){overflow-wrap:anywhere}
+@media (min-width:1140px){.larga{--lj:min(1180px,calc(100vw - 60px));width:var(--lj);margin-left:calc((820px - var(--lj))/2)}
+  #tbJuri th,#tbJuri td{padding-left:9px;padding-right:9px}#tbJuri th{letter-spacing:.03em;font-size:12px}#tbJuri td:nth-child(2){min-width:150px}}
+@media (min-width:641px) and (max-width:1139px){#tbJuri .cm{display:none}#tbJuri th,#tbJuri td{padding-left:8px;padding-right:8px}#tbJuri td:nth-child(2){overflow-wrap:anywhere}}
+/* celular: cada obra do júri e cada critério da recontagem vira um cartão em grade, sem rolar para o lado */
+@media (max-width:640px){
+  #tbPop th,#tbPop td{padding-left:10px;padding-right:10px}
+  #tbPop .pill{margin-left:0!important;margin-top:4px}
+  #tbJuri.rsp tr,#tbRec.rsp tr{display:grid;grid-template-columns:repeat(12,1fr);gap:6px 8px;padding:14px}
+  #tbJuri.rsp tr:first-child,#tbRec.rsp tr:first-child,#tbJuri.rsp tr.oculta{display:none}
+  #tbJuri.rsp.aberta tr.oculta{display:grid}
+  #tbJuri.rsp td,#tbRec.rsp td{padding:0;text-align:left;overflow:visible;min-width:0}
+  #tbJuri.rsp td[data-l]::before,#tbRec.rsp td[data-l]::before{float:none;display:block;max-width:none;margin:0;font-size:12px;letter-spacing:0;text-transform:none;line-height:1.5;color:var(--gold2)}
+  #tbJuri.rsp td:nth-child(1){grid-column:span 2;font-size:17px}
+  #tbJuri.rsp td:nth-child(2){grid-column:span 7;overflow-wrap:anywhere}
+  #tbJuri.rsp td:nth-child(3){grid-column:span 3;text-align:right;font-size:17px}
+  #tbJuri.rsp td:nth-child(1)::before,#tbJuri.rsp td:nth-child(2)::before{display:none}
+  #tbJuri.rsp td.r br{display:inline}
+  #tbJuri.rsp td.cm{grid-column:span 3}
+  #tbJuri.rsp td.nj{grid-column:span 4}
+  .nj .q{gap:8px}.nj i{min-width:1.15em;text-align:left}
+  #tbRec.rsp td:first-child{grid-column:1/-1}
+  #tbRec.rsp td:first-child::before{display:none}
+  #tbRec.rsp td:not(:first-child){grid-column:span 3}
+}
+.h2a{font-family:"PB Pure","Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(34px,9vw,54px);line-height:.98;color:var(--cre);margin:6px 0 12px;border:0;padding:0}
+.h2a b{font-weight:400;color:var(--lar)}
+.conf{display:grid;gap:12px;margin-top:16px}
+@media (min-width:760px){.conf{grid-template-columns:1fr 1fr}}
+.conf a{display:block;border:1px solid var(--line);background:var(--card);padding:16px;text-decoration:none;color:var(--bone)}
+.conf a b{display:block;font:700 16px/1.3 "PB Mont",system-ui,sans-serif;color:var(--lar);margin-bottom:6px}
+.conf a > span{font-size:14.5px;line-height:1.5;color:var(--muted)}
+.conf a:hover{border-color:var(--lar)}

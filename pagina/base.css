@@ -1,0 +1,152 @@
+/* Pure Black · CORUN × Amorin: estilo comum da frente e do relatório técnico (identidade da página do concurso). */
+@font-face{font-family:"PB Editorial";src:url("m/cormorant-garamond-latin.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"PB Interface";src:url("m/inter-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"PB Pure";src:url("m/anton-latin.woff2") format("woff2");font-display:swap}
+:root{
+  --bg:#060606; --card:#0f0e0c; --card2:#15130f; --line:rgba(220,196,155,.20); --line2:rgba(237,233,226,.10);
+  --bone:#ede9e2; --muted:#b9b4ad; --gold:#dcc49b; --gold2:#c6b294;
+  --grp:#e07a30; --esp:#4f93d6; --crit:#e2604a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--bone);font-family:"PB Interface",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+.ribbon{background:#17140f;border-bottom:1px solid var(--line);color:var(--gold);font-size:14px;line-height:1.45;padding:10px 20px;text-align:center}
+header.top{padding:28px 0 8px;display:flex;align-items:center;gap:14px}
+header.top img.corun{height:22px;width:auto}
+header.top img.amorin{height:38px;width:auto}
+header.top .x{color:var(--muted);font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2);margin:34px 0 10px}
+h1,h2{font-family:"PB Editorial",Georgia,serif;font-weight:500;letter-spacing:.005em;margin:0}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.08}
+h2{font-size:clamp(27px,5vw,34px);line-height:1.15;margin-bottom:6px}
+.lead{font-size:18px;color:var(--bone);margin:18px 0 0;max-width:62ch}
+p{margin:12px 0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+section{padding:44px 0 0}
+section .sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
+.num{font-variant-numeric:tabular-nums}
+strong{font-weight:650;color:#fff}
+
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.vcard .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:650}
+.vcard .tag svg{width:16px;height:16px;flex:none}
+.vcard.out{border-color:rgba(226,96,74,.55)}
+.vcard.out .tag{color:var(--crit)}
+.vcard.win{border-color:rgba(220,196,155,.65)}
+.vcard.win .tag{color:var(--gold)}
+.vcard .code{font-family:"PB Pure",Impact,sans-serif;font-size:34px;letter-spacing:.03em;line-height:1.1;margin:12px 0 2px}
+.vcard .who{font-size:16px}
+.vcard .why{font-size:14.5px;color:var(--muted);margin-top:8px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:16px}
+.stat b{display:block;font-family:"PB Editorial",Georgia,serif;font-weight:500;font-size:40px;line-height:1;color:var(--bone)}
+.stat span{display:block;font-size:14px;color:var(--muted);margin-top:8px;line-height:1.4}
+.stat span span{display:inline;margin:0}
+
+ol.facts{list-style:none;padding:0;margin:0;counter-reset:f}
+ol.facts li{counter-increment:f;position:relative;padding:14px 0 14px 46px;border-top:1px solid var(--line2)}
+ol.facts li:last-child{border-bottom:1px solid var(--line2)}
+ol.facts li::before{content:counter(f);position:absolute;left:0;top:13px;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--gold)}
+
+.panel{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--bone);margin:0 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.chart{display:grid;gap:10px;align-items:end;height:230px;border-bottom:1px solid var(--line);padding-top:22px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;position:relative;cursor:default}
+.col .tot{font-size:14px;color:var(--bone);margin-bottom:4px}
+.seg{width:100%;max-width:56px;min-height:2px}
+.seg.top{border-radius:4px 4px 0 0}
+.seg.g{background:var(--grp)} .seg.e{background:var(--esp)} .seg.one{background:var(--grp);border-radius:4px 4px 0 0}
+.col:hover .seg,.col:focus .seg{filter:brightness(1.18)}
+.xlab{display:grid;gap:10px;margin-top:8px;font-size:14px;color:var(--muted);text-align:center}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#1c1914;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.45;color:var(--bone);max-width:260px;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line2);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);font-weight:600;line-height:1.4;vertical-align:bottom}
+td.r,th.r{text-align:right}
+td .bar{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--grp);margin-top:6px;min-width:0}
+tr.alvo td{background:rgba(224,122,48,.09)}
+tr.venc td{background:rgba(220,196,155,.08)}
+.pill{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--gold);white-space:nowrap}
+.pill.crit{border-color:rgba(226,96,74,.6);color:var(--crit)}
+
+.reg{display:grid;gap:12px}
+.reg div{background:var(--card);border:1px solid var(--line2);border-left:2px solid var(--gold2);border-radius:0 12px 12px 0;padding:14px 16px}
+.reg b{color:var(--gold);font-weight:650}
+.note{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+footer{margin:56px 0 0;padding:22px 0 60px;border-top:1px solid var(--line2);color:var(--muted);font-size:14px}
+footer code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--bone);overflow-wrap:anywhere}
+td code{white-space:nowrap}
+td code.q{white-space:normal}
+tr.leit td{padding-top:0;color:var(--muted);font-size:14px}
+tr.sem td{border-bottom:0}
+.nw{white-space:nowrap}
+@media (max-width:640px){
+  .verdict{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .stat b{font-size:36px}
+  .chart{height:200px;gap:6px}.xlab{gap:6px}
+  th,td{padding:10px 10px}
+}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+a{color:var(--gold);text-underline-offset:3px}
+a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold2);border-radius:99px;padding:8px 16px;font-size:14.5px;font-weight:600;color:var(--gold);text-decoration:none;white-space:nowrap;background:rgba(220,196,155,.06)}
+.btn:hover,.btn:focus-visible{background:var(--gold);color:#11100d;outline:none}
+.vcard .btn{margin-top:14px}
+.back{display:inline-block;margin-top:22px;font-size:14.5px}
+h3{font-family:"PB Editorial",Georgia,serif;font-weight:600;font-size:23px;margin:26px 0 6px}
+code,.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13.5px;color:var(--bone);word-break:break-all}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:14.5px;margin:0}
+.kv dt{color:var(--gold2)} .kv dd{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tabs button,.tabs select{font:inherit;font-size:14.5px;color:var(--bone);background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#11100d;font-weight:650}
+.tabs button:focus-visible,.tabs select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.logbox{max-height:520px;overflow:auto}
+.logbox th{position:sticky;top:0;background:#15130f;z-index:1}
+tr.g td{background:rgba(224,122,48,.07)}
+ul.clean{margin:10px 0;padding-left:20px} ul.clean li{margin:7px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toc a{font-size:14px;text-decoration:none;border:1px solid var(--line2);border-radius:99px;padding:5px 12px;color:var(--muted)}
+.toc a:hover{color:var(--gold);border-color:var(--line)}
+.wide{max-width:980px}
+@media (max-width:640px){.kv{grid-template-columns:1fr;gap:2px 0}.kv dd{margin-bottom:10px}}
+@media print{body{background:#fff;color:#000}.tip,.tabs{display:none}.logbox{max-height:none}}
+
+#tbObras th,#tbObras td{padding-left:8px;padding-right:8px}
+#tbObras th:first-child,#tbObras td:first-child{padding-left:12px}
+/* celular: tabelas viram cartões (nada rola para o lado); o registro voto a voto fica compacto */
+.pill .ext{display:inline}
+@media (max-width:640px){
+  table.rsp{font-size:14.5px}
+  table.rsp tr:first-child{display:none}
+  table.rsp tr{display:block;padding:10px 14px;border-bottom:1px solid var(--line2)}
+  table.rsp tr:last-child,table.rsp tr.sem{border-bottom:0}
+  table.rsp tr.sem{padding-bottom:0}
+  table.rsp tr.leit{padding-top:4px}
+  table.rsp td{display:block;padding:5px 0;border:0;text-align:left;background:none!important;white-space:normal}
+  table.rsp td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);line-height:1.6}
+  table.rsp td.r{text-align:right;overflow:hidden;padding:3px 0}
+  table.rsp td.r[data-l]::before{float:left;max-width:62%;margin-right:14px;text-align:left;line-height:1.95}
+  table.rsp td.r br{display:none}
+  table.rsp td.r .muted{margin-left:6px}
+  table.rsp td:empty{display:none}
+  table.rsp td .bar{display:none}
+  table.rsp tr.alvo{background:rgba(224,122,48,.09)}
+  table.rsp tr.venc{background:rgba(220,196,155,.08)}
+  .logbox table{font-size:13px}
+  .logbox th,.logbox td{padding:8px 6px}
+  .logbox th{font-size:10.5px;letter-spacing:.06em}
+  .pill .ext{display:none}
+  .logbox .pill{padding:1px 6px}
+  .tabs{gap:6px}.tabs button{padding:6px 10px;font-size:13.5px}
+}

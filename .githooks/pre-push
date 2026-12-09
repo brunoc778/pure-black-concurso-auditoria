@@ -1,0 +1,97 @@
+#!/bin/sh
+# Trava local deste repositorio, roda antes de TODO "git push" (v3 de 02/10/2026; modelo: casa, item 451).
+# Por que: no GitHub gratuito, repositorio privado nao tem protecao de galho nem varredura de segredo
+# (medido em 23/09: 403 "Upgrade to GitHub Pro" e 422 "Secret scanning is not available").
+# Esta trava faz o mesmo papel para os envios deste PC:
+#   1) main: nao apaga e nao reescreve historico (sem push --force);
+#   2) tags: nao apaga e nao muda (tag publicada e imutavel);
+#   3) nenhum commit enviado pode trazer algo com forma de chave (JWT, sb_secret_, sbp_, token do GitHub,
+#      sk-, AKIA, chave privada). O valor achado nunca e impresso;
+#   4) (v3) o commit que sai precisa de LAUDO da varredura do historico com codigo 0 (ver abaixo).
+# Instalar (uma vez por clone): cp .githooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+# Testar sem enviar nada: sh .githooks/pre-push origin url < linhas-de-teste
+
+# v2: excecao so por LINHA EXATA (so se o repositorio tiver .githooks/permitidos.txt; sem ele, toda forma de chave bloqueia).
+#   .githooks/permitidos.txt lista o SHA-256 da linha inteira do diff ("+..."),
+#   um por linha: "<sha256> <arquivo> . <motivo>". Serve para isca de detector e para a chave ANON publicavel.
+#   Chave real noutra linha, ou a mesma forma com outro conteudo, continua bloqueada.
+# v3 (02/10/2026, item 451; levada aos outros repositorios em 02/10): de 26/09 a 30/09 a casa recebeu 8 envios sem varredura registrada, e um levou um telefone
+#   sem triagem. Agora cada commit que sai precisa do laudo <git>/varredura-laudos/<commit>.txt, que a
+#   C:/satoshi-prod/tools/CLAUDE_varredura_historico_git.mjs (v1.6+) grava ao varrer ESTE repositorio. Sem laudo, laudo de outro commit
+#   ou codigo 1/2 = envio recusado. Commit novo pede varredura nova. O laudo nao tem segredo (versao, commit, codigo, data).
+permitidos="$(git rev-parse --show-toplevel 2>/dev/null)/.githooks/permitidos.txt"
+laudos="$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)/varredura-laudos"
+zero=0000000000000000000000000000000000000000
+padrao='eyJ[A-Za-z0-9_-]{10,}[.]eyJ[A-Za-z0-9_-]{10,}[.][A-Za-z0-9_-]{10,}|sb_secret_[A-Za-z0-9_-]{20,}|sbp_[0-9a-f]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY'
+falha=0
+
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/tags/*) protegido=1 ;;
+    *) protegido=0 ;;
+  esac
+
+  if [ "$local_sha" = "$zero" ]; then
+    if [ "$protegido" = 1 ]; then echo "BLOQUEADO: apagar $remote_ref nao e permitido"; falha=1; fi
+    continue
+  fi
+
+  if [ "$remote_sha" != "$zero" ]; then
+    case "$remote_ref" in
+      refs/tags/*)
+        if [ "$remote_sha" != "$local_sha" ]; then
+          echo "BLOQUEADO: a tag $remote_ref nao muda depois de publicada"; falha=1
+        fi ;;
+      *)
+        if [ "$protegido" = 1 ] && ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+          echo "BLOQUEADO: reescrever o historico de $remote_ref nao e permitido"; falha=1
+        fi ;;
+    esac
+    novos=$(git rev-list "$remote_sha..$local_sha" 2>/dev/null)
+  else
+    novos=$(git rev-list "$local_sha" --not --remotes=origin 2>/dev/null)
+  fi
+
+  for c in $novos; do
+    n=0; p=0
+    linhas=$(git show --no-color --format= "$c" 2>/dev/null | grep -E '^[+]' | grep -E "$padrao")
+    if [ -n "$linhas" ]; then
+      while IFS= read -r l; do
+        h=$(printf '%s' "$l" | sha256sum | cut -c1-64)
+        if [ -f "$permitidos" ] && grep -q "^$h " "$permitidos"; then p=$((p+1)); else n=$((n+1)); fi
+      done <<FIM
+$linhas
+FIM
+    fi
+    if [ "$p" -gt 0 ]; then echo "trava: o commit $(git rev-parse --short "$c") tem $p linha(s) liberadas por .githooks/permitidos.txt"; fi
+    if [ "$n" -gt 0 ]; then
+      echo "BLOQUEADO: o commit $(git rev-parse --short "$c") traz $n linha(s) com forma de chave (valor nao impresso)"
+      falha=1
+    fi
+  done
+
+  # 4) v3: laudo da varredura do historico, com codigo 0, para o commit exato que sai (tag anotada vale pelo commit dela).
+  alvo=$(git rev-parse --verify -q "$local_sha^{commit}" 2>/dev/null)
+  curto=$(printf '%s' "${alvo:-$local_sha}" | cut -c1-7)
+  laudo="$laudos/$alvo.txt"
+  if [ -z "$alvo" ] || [ ! -f "$laudo" ]; then
+    echo "BLOQUEADO: o commit $curto ($remote_ref) nao tem laudo da varredura do historico"
+    ultimo=$(ls -t "$laudos" 2>/dev/null | head -n 1)
+    if [ -n "$ultimo" ]; then echo "  o laudo mais recente e do commit $(printf '%s' "$ultimo" | cut -c1-7): commit novo pede varredura nova"; fi
+    echo "  rodar: node C:/satoshi-prod/tools/CLAUDE_varredura_historico_git.mjs <este repositorio> --saida <pasta fora dele> --triagem <json>"
+    falha=1
+  else
+    conteudo=$(tr -d '\r' < "$laudo")
+    if ! printf '%s\n' "$conteudo" | grep -qx "commit=$alvo"; then
+      echo "BLOQUEADO: o laudo $laudo nao e do commit $curto (a linha commit= traz outro)"; falha=1
+    elif ! printf '%s\n' "$conteudo" | grep -qx 'codigo=0'; then
+      cod=$(printf '%s\n' "$conteudo" | grep -m1 '^codigo=')
+      echo "BLOQUEADO: o laudo do commit $curto traz ${cod:-codigo ilegivel}; so codigo 0 libera (triar e varrer de novo)"; falha=1
+    else
+      echo "trava: laudo da varredura ok para o commit $curto ($(printf '%s\n' "$conteudo" | grep -m1 '^data='))"
+    fi
+  fi
+done
+
+if [ "$falha" = 1 ]; then echo "Envio recusado pela trava local (.githooks/pre-push)."; fi
+exit $falha

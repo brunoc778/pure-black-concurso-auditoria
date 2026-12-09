@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pure Black · CORUN × Amorin — relatório técnico dos votos da obra OB-0032</title>
+<link rel="stylesheet" href="base.css?v=20261209a">
+</head>
+<body>
+<div class="wrap wide">
+
+<header class="top" aria-label="CORUN e Amorin">
+  <img class="corun" src="m/corun.png" alt="CORUN"><span class="x">×</span><img class="amorin" src="m/amorin.png" alt="Alê Amorin">
+</header>
+
+<p class="eyebrow">Pure Black · CORUN × Amorin · Relatório técnico</p>
+<h1>Votos irregulares em favor da obra <span data-k="alvo"></span></h1>
+<p class="lead">Este relatório traz todos os números que sustentam a desclassificação da obra <span data-k="alvo"></span> (<span data-k="alvoIg"></span>) da premiação popular: de onde cada voto saiu, em que horário, de qual rede e de qual sessão de navegador, o mesmo teste nas 38 obras e o caminho para refazer cada conta.</p>
+<a class="back" href="index.html">← Voltar ao resultado do concurso</a>
+
+<div class="panel" style="margin-top:24px">
+  <dl class="kv">
+    <dt>Votação encerrada</dt><dd><span data-k="fechou"></span> (horário de Brasília). Último voto do concurso: <span data-k="ultimoVoto"></span>.</dd>
+    <dt>Medição</dt><dd><span data-k="medido"></span>, depois do encerramento, direto do banco do concurso.</dd>
+    <dt>Urna</dt><dd><span class="num" data-k="total"></span> votos de <span class="num" data-k="contas"></span> contas Google, <span class="num" data-k="redesTotal"></span> redes e <span class="num" data-k="sessoesTotal"></span> sessões de navegador.</dd>
+    <dt>Obra examinada</dt><dd><span data-k="alvo"></span> · <span data-k="alvoQuem"></span> · <span class="num" data-k="alvoVotos"></span> votos registrados.</dd>
+    <dt>Regulamento</dt><dd>versão <span data-k="regVersao"></span> · sha256 <code data-k="regHash"></code></dd>
+  </dl>
+</div>
+
+<nav class="toc" aria-label="Seções">
+  <a href="#s1">1 Achados</a><a href="#s2">2 Método</a><a href="#s3">3 Redes</a><a href="#s4">4 Vínculo</a><a href="#s5">5 Sessões</a><a href="#s6">6 Linha do tempo</a><a href="#s7">7 Voto a voto</a><a href="#s8">8 As 38 obras</a><a href="#s9">9 Recontagem</a><a href="#s10">10 Regulamento</a><a href="#s11">11 Conferência</a>
+</nav>
+
+<section id="s1">
+  <p class="eyebrow">01 · Achados</p>
+  <h2>O que foi medido</h2>
+  <div class="tscroll"><table id="tbAchados"></table></div>
+</section>
+
+<section id="s2">
+  <p class="eyebrow">02 · Método</p>
+  <h2>De onde vêm os dados e como foram cruzados</h2>
+  <p class="sub">Nada aqui depende de opinião: são contagens sobre os registros que o próprio sistema do concurso grava no momento de cada voto.</p>
+  <div class="tscroll"><table>
+    <tr><th>Registro</th><th>O que guarda</th><th>Como foi usado</th></tr>
+    <tr><td><code>concurso.votos</code></td><td>Um registro por voto: conta Google (embaralhada), obra e horário. O sistema aceita um voto por conta.</td><td>Base de tudo. <span class="num" data-k="total"></span> votos, <span class="num" data-k="contas"></span> contas.</td></tr>
+    <tr><td><code>concurso.eventos</code><br>tipo <code>voto</code></td><td>O código embaralhado (HMAC) do endereço de internet de onde o voto chegou. A mesma rede gera sempre o mesmo código; o código não permite voltar ao endereço.</td><td>Casado com o voto pela obra e pelo instante exato. É a "rede".</td></tr>
+    <tr><td><code>concurso.sessoes</code><br>papel <code>votante</code></td><td>O identificador da sessão de navegador: um código sorteado pelo site e guardado na aba (<code>sessionStorage</code>, chave <code>pb-contest-device</code>). Aba nova ou navegador reaberto recebe outro código.</td><td>Casado com o voto pela conta. Duas contas com o mesmo código votaram na mesma aba, no mesmo aparelho, sem fechar.</td></tr>
+    <tr><td><code>concurso.sessoes</code><br>papel <code>tatuador</code></td><td>As entradas na conta de participante de cada obra, com o código da rede.</td><td>Lista das redes por onde a conta de participante foi acessada, para cruzar com as redes dos votos.</td></tr>
+    <tr><td><code>concurso.registros_acesso</code></td><td>O endereço de internet de cada voto, guardado pelo prazo legal.</td><td>Só os dois primeiros números (o bloco da operadora). O endereço inteiro não aparece neste relatório.</td></tr>
+    <tr><td><code>concurso.votos_snapshot</code></td><td>Retrato de hora em hora do total por obra, com um hash encadeado ao retrato anterior.</td><td>Prova de que os votos não foram alterados depois.</td></tr>
+  </table></div>
+  <h3>Definições usadas, iguais para as 38 obras</h3>
+  <ul class="clean">
+    <li><strong>Rede concentrada:</strong> rede que deu 10 ou mais votos à mesma obra.</li>
+    <li><strong>Sessão múltipla:</strong> sessão de navegador (a mesma aba) que votou na mesma obra com 3 ou mais contas Google.</li>
+    <li><strong>Voto agrupado:</strong> voto que cai em pelo menos uma das duas situações.</li>
+    <li><strong>Rede do participante:</strong> rede por onde a conta de participante daquela obra foi acessada em qualquer data.</li>
+  </ul>
+  <h3>Controles</h3>
+  <ul class="clean">
+    <li>Votos sem rede identificada: <span class="num" data-k="semRede"></span>. Votos sem sessão identificada: <span class="num" data-k="semSessao"></span>. Todo voto casou com os dois.</li>
+    <li>Os <span class="num" data-k="alvoVotos"></span> votos da obra fecham por quatro caminhos independentes: por dia, por hora, por rede e no registro voto a voto.</li>
+    <li>Nenhum voto do concurso passou por desafio anti-robô: essa etapa não era exigida nesta edição, e a identidade do voto é a conta Google.</li>
+  </ul>
+  <h3>O que estes dados não mostram</h3>
+  <ul class="clean">
+    <li>Não mostram quem estava com cada conta na mão. Mostram que contas diferentes votaram da mesma aba de navegador e das mesmas redes.</li>
+    <li>Rede compartilhada, sozinha, não prova irregularidade (item 7.4): família, estúdio, evento e operadora de celular dividem endereço. Por isso nenhuma medida é usada isolada.</li>
+    <li>Uma sessão nova a cada voto não é sinal de nada por si: é o que acontece tanto com pessoas diferentes quanto com uma pessoa que abre o site de novo a cada voto.</li>
+  </ul>
+</section>
+
+<section id="s3">
+  <p class="eyebrow">03 · Redes</p>
+  <h2>As <span data-k="qRedes"></span> redes concentradas</h2>
+  <p class="sub"><span class="num" data-k="nRedes"></span> dos <span class="num" data-k="alvoVotos"></span> votos (<span data-k="pctRedes1"></span>) saíram destas redes. A coluna "outras obras" mostra quantos votos cada rede deu a qualquer outro trabalho do concurso.</p>
+  <div class="tscroll"><table id="tbRedes"></table></div>
+  <p class="small muted" id="obsBlocos" style="margin-top:12px"></p>
+</section>
+
+<section id="s4">
+  <p class="eyebrow">04 · Vínculo com o participante</p>
+  <h2>Redes da conta de participante × redes dos votos</h2>
+  <p class="sub">O item 7.7 do regulamento exige que a responsabilidade do tatuador favorecido seja demonstrada. Esta é a medida que liga os votos ao participante: as redes por onde a conta de participante da obra foi acessada e quantos votos para a própria obra saíram de cada uma.</p>
+  <div class="tscroll"><table id="tbArt"></table></div>
+  <p class="small muted" id="obsArt" style="margin-top:12px"></p>
+</section>
+
+<section id="s5">
+  <p class="eyebrow">05 · Sessões de navegador</p>
+  <h2>Sessões que votaram com 3 ou mais contas</h2>
+  <p class="sub">Cada linha é uma aba de navegador que ficou aberta. Todas as contas de cada linha votaram na obra <span data-k="alvo"></span>. "Entre votos" é a mediana do tempo entre um voto e o seguinte na mesma sessão.</p>
+  <div class="tscroll"><table id="tbSes"></table></div>
+</section>
+
+<section id="s6">
+  <p class="eyebrow">06 · Linha do tempo</p>
+  <h2>Os votos da obra, por dia e por hora</h2>
+  <p class="sub">Nos quatro primeiros dias a obra recebeu menos de 7% dos votos do concurso em cada dia. De 07/12 em diante, quando a votação já tinha esfriado para todos, passou a receber mais da metade, a maior parte das redes concentradas.</p>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--grp)"></i>Das redes concentradas</span><span><i style="background:var(--esp)"></i>De outras redes</span></div>
+    <div class="chart" id="chDia" role="img" aria-label="Votos da obra por dia, separados entre redes concentradas e outras redes. A tabela abaixo traz os mesmos números."></div>
+    <div class="xlab" id="xlDia"></div>
+  </div>
+  <div class="tscroll" style="margin-top:14px"><table id="tbDia"></table></div>
+  <h3>Hora a hora</h3>
+  <div class="panel">
+    <div class="tabs" id="tabsDia" role="group" aria-label="Escolher o dia"></div>
+    <div class="chart" id="chHora" role="img" aria-label="Votos da obra por hora no dia escolhido."></div>
+    <div class="xlab" id="xlHora"></div>
+    <p class="small muted" id="obsHora" style="margin:12px 0 0"></p>
+  </div>
+</section>
+
+<section id="s7">
+  <p class="eyebrow">07 · Voto a voto</p>
+  <h2>Registro completo dos <span class="num" data-k="alvoVotos"></span> votos da obra</h2>
+  <p class="sub">Um voto por linha, na ordem em que chegaram. "Intervalo" é o tempo desde o voto anterior da mesma rede concentrada. As sessões levam um número de ordem (S-1 é a primeira que votou); o selo ao lado diz quantas contas votaram naquela sessão. A conta Google não aparece.</p>
+  <div class="panel">
+    <div class="tabs"><label class="muted small" for="selRede" style="align-self:center">Mostrar</label><select id="selRede"></select><span class="muted small" id="logConta" style="align-self:center"></span></div>
+    <div class="tscroll logbox"><table id="tbLog"></table></div>
+  </div>
+</section>
+
+<section id="s8">
+  <p class="eyebrow">08 · Critério uniforme</p>
+  <h2>O mesmo teste nas 38 obras</h2>
+  <p class="sub">O item 7.4 exige critério uniforme. As medidas abaixo foram calculadas do mesmo jeito para todas as obras. Na obra <span data-k="alvo"></span>, <span data-k="pctUni"></span> dos votos são agrupados; em nenhuma outra obra com 20 votos ou mais a parte agrupada passa de <span data-k="maxPctOutras"></span>.</p>
+  <div class="tscroll"><table id="tbObras"></table></div>
+</section>
+
+<section id="s9">
+  <p class="eyebrow">09 · Recontagem</p>
+  <h2>O placar sob cada critério</h2>
+  <p class="sub">Para testar se o resultado depende do critério escolhido, o placar foi recontado de quatro maneiras. Em todas as que descontam a concentração, a obra <span data-k="venc"></span> fica em primeiro.</p>
+  <div class="tscroll"><table id="tbRec"></table></div>
+</section>
+
+<section id="s10">
+  <p class="eyebrow">10 · Regulamento</p>
+  <h2>Enquadramento</h2>
+  <div class="reg">
+    <div><b>7.2</b> · Cada pessoa pode manter um único voto válido por edição, em um único trabalho. Múltiplas contas controladas pela mesma pessoa não autorizam votos adicionais.<br><span class="muted small">Onde aparece: seção 5 (uma sessão de navegador com <span data-k="maiorSes"></span> contas; <span data-k="qSes"></span> sessões com 3 ou mais).</span></div>
+    <div><b>7.3</b> · É permitido compartilhar o link da inscrição e convidar pessoas reais a votar. São proibidos compra de votos, automação, perfis controlados para repetir votos ou outras práticas fraudulentas.<br><span class="muted small">Onde aparece: seções 3, 5 e 7 (contas em fila na mesma sessão, com cerca de um minuto entre votos).</span></div>
+    <div><b>7.4</b> · A identidade será verificada pelo mecanismo de acesso informado no site. Uma conta ou autenticação não constitui prova infalível de unicidade humana. A organização pode revisar votos com evidência e critério uniforme; rede ou IP compartilhado, isoladamente, não comprovam fraude.<br><span class="muted small">Como foi cumprido: seção 8 (mesmo teste nas 38 obras) e seção 2 (nenhuma medida usada isolada).</span></div>
+    <div><b>7.7</b> · Votos comprovadamente fraudulentos podem ser anulados com registro. Ataque externo não desclassifica automaticamente o tatuador favorecido; sua responsabilidade precisa ser demonstrada.<br><span class="muted small">Onde aparece: seção 4 (<span data-k="nArt"></span> votos saídos das redes por onde a conta de participante foi acessada).</span></div>
+    <div><b>10.1</b> · O participante pode contestar desclassificação ou erro no resultado preliminar em até dois dias úteis após a comunicação da decisão ou publicação do resultado, pelo canal oficial indicado.<br><span class="muted small">Canal oficial: WhatsApp (12) 99162-8012. Pelo calendário do regulamento, os recursos do resultado preliminar encerram em 15/12/2026 às 18:00.</span></div>
+  </div>
+  <div class="note" style="margin-top:16px">
+    <p style="margin-top:0"><strong>Decisão da organização.</strong> A obra <span data-k="alvo"></span> é desclassificada da premiação popular. O prêmio popular vai para a obra mais votada entre as demais elegíveis que não venceram o júri (item 7.5): <strong><span data-k="venc"></span>, <span data-k="vencQuem"></span></strong>, com <span class="num" data-k="vencVotos"></span> votos, <span class="num" data-k="vantagem"></span> a mais que a seguinte (<span data-k="segundo"></span>).</p>
+    <p style="margin-bottom:0">A decisão é preliminar até o fim do prazo de recursos. Resposta a recurso é motivada e registrada antes da confirmação definitiva (item 10.2).</p>
+  </div>
+</section>
+
+<section id="s11">
+  <p class="eyebrow">11 · Conferência</p>
+  <h2>Como auditar este relatório</h2>
+  <ul class="clean">
+    <li><strong>Nada foi apagado.</strong> O sistema não apaga voto. Voto anulado continua guardado em <code>concurso.votos_anulados</code>, com motivo, autor e data. Na hora desta medição havia <span class="num" data-k="anulados"></span> votos anulados: os números deste relatório são os da urna inteira, como foi fechada.</li>
+    <li><strong>Retrato encadeado da urna.</strong> Último retrato automático antes do encerramento: <span data-k="snapHora"></span>, <span class="num" data-k="snapTotal"></span> votos, hash <code class="q" data-k="snapHash"></code>. Cada retrato inclui o hash do anterior; alterar um voto antigo quebraria a cadeia.</li>
+    <li><strong>Uma consulta só.</strong> Todos os números desta página saem de uma única consulta de leitura ao banco (<code class="q">CLAUDE_consulta_que_gera_os_dados_da_pagina_2026-12-09.sql</code>). Quem tem acesso ao banco roda a mesma consulta e compara.</li>
+    <li><strong>Impressão digital dos dados.</strong> O banco calcula um md5 para cada bloco de dados. O conferidor que acompanha a página (<code class="q">CLAUDE_conferir_dados_da_pagina.mjs</code>) recalcula o md5 de cada bloco copiado e compara com o do banco; todos conferem. A lista está abaixo.</li>
+    <li><strong>Medido duas vezes.</strong> A consulta rodou às 17:46 (votação aberta) e às 17:57 (encerrada). Os 14 blocos de votos saíram idênticos: nenhum voto entrou nem mudou entre as duas.</li>
+  </ul>
+  <div class="tscroll"><table id="tbMd5"></table></div>
+</section>
+
+<footer>
+  <div>Números medidos em <span data-k="medido"></span> (horário de Brasília), depois do encerramento da votação.</div>
+  <div style="margin-top:8px"><a href="index.html">← Voltar ao resultado do concurso</a></div>
+  <div style="margin-top:14px">Pure Black · CORUN × Amorin · organização: CMM Equipamentos Ltda.</div>
+</footer>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script src="dados.js?v=20261209a"></script>
+<script src="base.js?v=20261209a"></script>
+<script>
+(function () {
+  var X = PBX, D = X.D, K = X.K, nf = X.nf, pct = X.pct, A = D.A;
+  X.fill();
+  var $ = function (id) { return document.getElementById(id); };
+  var redeNome = function (n) { return n ? "Rede " + n : "outra rede"; };
+
+  /* 1 achados */
+  $("tbAchados").innerHTML =
+    "<tr><th>Achado</th><th class='r'>Número</th><th>Seção</th></tr>" + [
+    ["Votos registrados para a obra, de " + K.total + " do concurso", K.alvoVotos, ""],
+    ["Votos saídos de " + K.qRedes + " redes com 10 ou mais votos na obra", K.nRedes + " (" + K.pctRedes1 + ")", "3"],
+    ["Votos que essas " + K.qRedes + " redes deram a outras obras", nf(D.redes.reduce(function (s, r) { return s + r.fora; }, 0)), "3"],
+    ["Sessões de navegador que votaram com 3 ou mais contas", K.qSes, "5"],
+    ["Votos saídos dessas sessões", K.nD3, "5"],
+    ["Maior número de contas Google na mesma sessão de navegador", K.maiorSes, "5"],
+    ["Votos agrupados (rede 10+ ou sessão 3+)", K.uni + " (" + K.pctUni + ")", "8"],
+    ["Votos saídos de redes por onde a conta de participante foi acessada", K.nArt, "4"],
+    ["Maior valor dessa mesma medida em qualquer outra obra", K.maxArtOutras, "8"],
+    ["Votos recebidos nos 3 últimos dias (07 a 09/12)", K.u3 + " (" + K.pctU3 + ")", "6"],
+    ["Votos fora de qualquer grupo", K.foraGrupos, "9"]
+  ].map(function (r) { return "<tr><td>" + r[0] + "</td><td class='r num'><strong>" + r[1] + "</strong></td><td>" + (r[2] ? "<a href='#s" + r[2] + "'>" + r[2] + "</a>" : "") + "</td></tr>"; }).join("");
+
+  /* 3 redes */
+  (function () {
+    var h = "<tr><th>Rede</th><th>Código</th><th>Bloco</th><th class='r'>Votos</th><th class='r'>Sessões</th><th>Primeiro e último voto</th><th class='r'>Entre votos</th><th class='r'>Até 2 min</th><th class='r'>Outras obras</th></tr>";
+    D.redes.forEach(function (r) {
+      var o = [];
+      if (r.art) { var a = D.artredes.filter(function (x) { return x.id === r.id; })[0]; o.push("A conta de participante da obra foi acessada por esta rede em " + a.ini.slice(0, 5) + "."); }
+      if (r.maior >= 3) o.push("Uma sessão de navegador votou com " + r.maior + " contas.");
+      if (r.ses < r.v / 2) o.push(r.v + " contas em " + r.ses + " sessões.");
+      if (r.med <= 120) o.push("Votos em fila: mediana de " + r.med + " s entre um e o seguinte.");
+      if (r.med > 1800 && r.maior < 3 && !r.art) o.push("Sem fila rápida nem sessão múltipla: entra só pelo critério dos 10 votos e, sozinha, não indicaria irregularidade.");
+      h += "<tr class='sem'><td class='nw'><strong>Rede " + r.n + "</strong></td><td><code>" + r.id + "</code></td><td class='num nw'>" + r.bloco + ".x.x</td><td class='r num'><strong>" + r.v + "</strong></td><td class='r num'>" + r.ses + "</td><td class='nw'>" + r.ini + " a " + r.fim + "</td><td class='r num nw'>" + X.seg(r.med) + "</td><td class='r num nw'>" + r.ate2 + " de " + (r.v - 1) + "</td><td class='r num'>" + r.fora + "</td></tr>" +
+        "<tr class='leit'><td></td><td colspan='8'>" + o.join(" ") + "</td></tr>";
+    });
+    h += "<tr class='sem'><td colspan='3'><strong>Outras " + D.resto.ips + " redes</strong></td><td class='r num'><strong>" + D.resto.v + "</strong></td><td class='r num'>" + D.resto.ses + "</td><td>todos os dias</td><td class='r'>–</td><td class='r'>–</td><td class='r'>–</td></tr>" +
+      "<tr class='leit'><td></td><td colspan='8'>Menos de 10 votos por rede: o mesmo perfil das outras obras.</td></tr>";
+    $("tbRedes").innerHTML = h;
+    var blocos = {};
+    D.redes.forEach(function (r) { (blocos[r.bloco] = blocos[r.bloco] || []).push(r); });
+    var frases = Object.keys(blocos).filter(function (b) { return blocos[b].length > 1; }).map(function (b) {
+      var rs = blocos[b], comArt = rs.filter(function (r) { return r.art; });
+      return "As redes " + rs.map(function (r) { return r.n; }).join(", ").replace(/, (\d+)$/, " e $1") + " ficam no mesmo bloco de operadora (" + b + ".x.x)" +
+        "; somam " + rs.reduce(function (s, r) { return s + r.v; }, 0) + " votos" + (comArt.length ? ", e a Rede " + comArt[0].n + " é uma das usadas pela conta de participante." : ".");
+    });
+    $("obsBlocos").textContent = "\"Código\" são os 8 primeiros caracteres do endereço embaralhado. \"Bloco\" são os dois primeiros números do endereço, que identificam a faixa da operadora e não uma casa. \"Até 2 min\" conta os intervalos de até dois minutos entre votos seguidos da mesma rede. " + frases.join(" ");
+  })();
+
+  /* 4 vínculo */
+  (function () {
+    var h = "<tr><th>Rede</th><th>Acesso à conta de participante</th><th class='r'>Votos para a obra saídos desta rede</th><th>Corresponde a</th></tr>", soma = 0;
+    D.artredes.forEach(function (a) {
+      soma += a.v;
+      var r = D.redes.filter(function (x) { return x.id === a.id; })[0];
+      h += "<tr class='" + (a.v ? "alvo" : "") + "'><td><code>" + a.id + "</code></td><td>" + (a.ini === a.fim ? a.ini : a.ini + " a " + a.fim) + "</td><td class='r num'><strong>" + a.v + "</strong></td><td>" + (r ? "Rede " + r.n + " da seção 3" : (a.v ? "rede fora das concentradas" : "–")) + "</td></tr>";
+    });
+    h += "<tr><td><strong>Total</strong></td><td></td><td class='r num'><strong>" + soma + "</strong></td><td>de " + nf(A.v) + " votos da obra (" + pct(soma, A.v, 1) + ")</td></tr>";
+    $("tbArt").innerHTML = h;
+    var top = D.outras.slice().sort(function (a, b) { return b.art - a.art; }).slice(0, 4).map(function (o) { return o.c + " " + o.art; }).join(", ");
+    var zero = D.outras.filter(function (o) { return o.art === 0; }).length;
+    $("obsArt").textContent = "A mesma medida nas outras 37 obras: os maiores valores são " + top + "; em " + zero + " obras o valor é 0. É normal que o próprio tatuador e quem divide a internet com ele votem; não é normal que " + soma + " contas diferentes votem dali.";
+  })();
+
+  /* 5 sessões */
+  (function () {
+    var h = "<tr><th>Sessão</th><th>Código</th><th>Rede</th><th class='r'>Contas Google</th><th>Primeiro e último voto</th><th class='r'>Duração</th><th class='r'>Entre votos</th></tr>";
+    D.sessoes.forEach(function (s) {
+      h += "<tr><td>S-" + s.n + "</td><td><code>" + s.id + "</code></td><td>" + redeNome(s.rede) + "</td><td class='r num'><strong>" + s.contas + "</strong></td><td>" + s.ini + " a " + s.fim + "</td><td class='r num'>" + X.dur(s.min) + "</td><td class='r num'>" + X.seg(s.med) + "</td></tr>";
+    });
+    h += "<tr><td><strong>Total</strong></td><td></td><td></td><td class='r num'><strong>" + D.sessoes.reduce(function (t, s) { return t + s.contas; }, 0) + "</strong></td><td colspan='3'>contas em " + D.sessoes.length + " sessões de navegador</td></tr>";
+    $("tbSes").innerHTML = h;
+  })();
+
+  /* 6 linha do tempo */
+  X.colunas($("chDia"), $("xlDia"), D.dias.map(function (d) {
+    var t = d.g + d.e;
+    return { rot: d.rot, g: d.g, e: d.e, tip: "<strong>" + d.rot + "</strong><br>Das redes concentradas: " + d.g + "<br>De outras redes: " + d.e + "<br>Total da obra: " + t + "<br>Todo o concurso no dia: " + nf(d.c) + " (" + pct(t, d.c) + " para a obra)" };
+  }), 0);
+  (function () {
+    var h = "<tr><th>Dia</th><th class='r'>Votos do concurso</th><th class='r'>Votos da obra</th><th class='r'>Das redes concentradas</th><th class='r'>De outras redes</th><th class='r'>Parte do concurso que foi para a obra</th></tr>";
+    D.dias.forEach(function (d) { var t = d.g + d.e; h += "<tr><td>" + d.rot + "</td><td class='r num'>" + nf(d.c) + "</td><td class='r num'>" + t + "</td><td class='r num'>" + d.g + "</td><td class='r num'>" + d.e + "</td><td class='r num'>" + pct(t, d.c, 1) + "</td></tr>"; });
+    $("tbDia").innerHTML = h;
+  })();
+  (function () {
+    var tabs = $("tabsDia"), atual = "08";
+    tabs.innerHTML = "";
+    var desenhar = function () {
+      var doDia = D.log.filter(function (v) { return v.d === atual; }), cols = [];
+      for (var hh = 0; hh < 24; hh++) {
+        var vs = doDia.filter(function (v) { return v.h === hh; }), porRede = {};
+        vs.forEach(function (v) { porRede[v.rede] = (porRede[v.rede] || 0) + 1; });
+        var g = vs.filter(function (v) { return v.rede > 0; }).length, e = vs.length - g;
+        var det = Object.keys(porRede).sort().map(function (k) { return redeNome(+k).replace("outra rede", "Outras redes") + ": " + porRede[k]; }).join("<br>");
+        cols.push({ rot: hh % 3 === 0 ? hh + "h" : "", g: g, e: e, tip: "<strong>" + atual + "/12, das " + hh + "h às " + (hh + 1) + "h</strong><br>" + (vs.length ? det + "<br>Total: " + vs.length : "nenhum voto") });
+      }
+      X.colunas($("chHora"), $("xlHora"), cols, 10);
+      var dia = D.dias.filter(function (d) { return d.d === atual; })[0];
+      $("obsHora").textContent = atual + "/12: " + (dia.g + dia.e) + " votos para a obra, " + dia.g + " das redes concentradas. O número aparece sobre a coluna a partir de 10 votos; passe o mouse ou toque numa coluna para ver a divisão por rede.";
+      tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.d === atual ? "true" : "false"); });
+    };
+    D.dias.forEach(function (d) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = d.rot; b.dataset.d = d.d;
+      b.addEventListener("click", function () { atual = d.d; desenhar(); }); tabs.appendChild(b);
+    });
+    desenhar();
+  })();
+
+  /* 7 voto a voto */
+  (function () {
+    var sel = $("selRede");
+    var ops = [["todos", "Todos os votos (" + D.log.length + ")"], ["agr", "Só os votos agrupados (" + A.uni + ")"]]
+      .concat(D.redes.map(function (r) { return ["r" + r.n, "Rede " + r.n + " (" + r.v + ")"]; })).concat([["r0", "Outras redes (" + D.resto.v + ")"]]);
+    sel.innerHTML = ops.map(function (o) { return "<option value='" + o[0] + "'" + (o[0] === "agr" ? " selected" : "") + ">" + o[1] + "</option>"; }).join("");
+    var desenhar = function () {
+      var f = sel.value;
+      var vs = D.log.filter(function (v) { return f === "todos" || (f === "agr" ? (v.rede > 0 || v.nses >= 3) : v.rede === +f.slice(1)); });
+      var h = "<tr><th class='r'>Nº</th><th>Data e hora</th><th>Rede</th><th>Sessão</th><th class='r'>Intervalo</th></tr>";
+      vs.forEach(function (v) {
+        h += "<tr class='" + (v.rede > 0 || v.nses >= 3 ? "g" : "") + "'><td class='r num'>" + v.i + "</td><td class='num'>" + v.d + "/12 " + v.t + "</td><td>" + (v.rede ? "Rede " + v.rede : "–") + "</td><td class='num'>S-" + v.ses + (v.nses >= 3 ? " <span class='pill' title='" + v.nses + " contas votaram nesta sessão'>" + v.nses + "<span class='ext'> contas</span></span>" : "") + "</td><td class='r num'>" + X.seg(v.gap) + "</td></tr>";
+      });
+      $("tbLog").innerHTML = h;
+      $("logConta").textContent = vs.length + " linhas";
+    };
+    sel.addEventListener("change", desenhar);
+    sel.value = "agr"; desenhar();
+  })();
+
+  /* 8 as 38 obras */
+  (function () {
+    var h = "<tr><th>#</th><th>Obra</th><th class='r'>Votos</th><th class='r'>Redes diferentes</th><th class='r'>De rede com 10+</th><th class='r'>De sessão com 3+</th><th style='min-width:112px'>Votos agrupados</th><th class='r'>Da rede do participante</th><th class='r'>Nos 3 últimos dias</th></tr>";
+    D.obras.forEach(function (o, i) {
+      var cls = o.c === D.alvo ? "alvo" : (o.c === D.V.c ? "venc" : "");
+      h += "<tr class='" + cls + "'><td class='num'>" + (i + 1) + "</td><td><strong>" + o.c + "</strong><br><span class='muted'>" + o.ig + "</span></td><td class='r num'>" + nf(o.v) + "</td><td class='r num nw'>" + nf(o.ips) + " (" + pct(o.ips, o.v) + ")</td><td class='r num'>" + o.g10 + "</td><td class='r num'>" + o.d3 + "</td><td class='num'>" + pct(o.uni, o.v, 1) + " (" + o.uni + ")<span class='bar' style='width:" + (100 * o.uni / o.v) + "%'></span></td><td class='r num'>" + o.art + "</td><td class='r num nw'>" + o.u3 + " (" + pct(o.u3, o.v) + ")</td></tr>";
+    });
+    $("tbObras").innerHTML = h;
+  })();
+
+  /* 9 recontagem */
+  (function () {
+    var crit = [
+      ["Como a urna fechou", "todos os votos registrados", function (o) { return o.v; }],
+      ["Um voto por sessão de navegador", "contas da mesma aba contam uma vez", function (o) { return o.ses; }],
+      ["Sem os votos agrupados", "fora rede com 10+ e sessão com 3+", function (o) { return o.v - o.uni; }],
+      ["Um voto por rede", "o critério mais duro; pune também quem divide a internet sem má intenção", function (o) { return o.ips; }]
+    ];
+    var h = "<tr><th>Critério</th><th>1º</th><th>2º</th><th>3º</th><th class='nw'>" + D.alvo + "</th></tr>";
+    crit.forEach(function (c) {
+      var ord = D.obras.slice().sort(function (a, b) { return c[2](b) - c[2](a) || a.pj - b.pj; });
+      var pos = ord.map(function (o) { return o.c; }).indexOf(D.alvo) + 1;
+      var cel = function (o) { return "<td class='num nw'><strong>" + o.c + "</strong><br>" + nf(c[2](o)) + "</td>"; };
+      h += "<tr><td><strong>" + c[0] + "</strong><br><span class='muted small'>" + c[1] + "</span></td>" + cel(ord[0]) + cel(ord[1]) + cel(ord[2]) + "<td class='num nw'><strong>" + pos + "º</strong><br>" + nf(c[2](A)) + "</td></tr>";
+    });
+    $("tbRec").innerHTML = h;
+  })();
+
+  /* 11 md5 */
+  (function () {
+    var nomes = { meta: "medição e totais", obras: "as 38 obras", redes: "redes concentradas", resto: "demais redes", dias: "votos por dia", horas: "votos por hora", aparelhos: "sessões com 3+ contas", artredes: "redes da conta de participante" };
+    var h = "<tr><th>Bloco de dados</th><th>Conteúdo</th><th>md5 calculado pelo banco</th></tr>";
+    Object.keys(PB.M).forEach(function (k) { h += "<tr><td><code>" + k + "</code></td><td>" + (nomes[k] || "voto a voto de " + k.slice(1) + "/12") + "</td><td><code>" + PB.M[k] + "</code></td></tr>"; });
+    $("tbMd5").innerHTML = h;
+  })();
+  X.rotular();
+})();
+</script>
+</body>
+</html>
