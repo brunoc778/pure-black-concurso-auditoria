@@ -162,9 +162,10 @@
     <li><strong>Nada foi apagado.</strong> O sistema não apaga voto. Voto anulado continua guardado em <code>concurso.votos_anulados</code>, com motivo, autor e data. Na hora desta medição havia <span class="num" data-k="anulados"></span> votos anulados: os números deste relatório são os da urna inteira, como foi fechada.</li>
     <li><strong>Retrato encadeado da urna.</strong> Último retrato automático antes do encerramento: <span data-k="snapHora"></span>, <span class="num" data-k="snapTotal"></span> votos, hash <code class="q" data-k="snapHash"></code>. Cada retrato inclui o hash do anterior; alterar um voto antigo quebraria a cadeia.</li>
     <li><strong>Uma consulta só.</strong> Todos os números desta página saem de uma única consulta de leitura ao banco (<code class="q">CLAUDE_consulta_que_gera_os_dados_da_pagina_2026-12-09.sql</code>). Quem tem acesso ao banco roda a mesma consulta e compara.</li>
-    <li><strong>Impressão digital dos dados.</strong> O banco calcula um md5 para cada bloco de dados. O conferidor que acompanha a página (<code class="q">CLAUDE_conferir_dados_da_pagina.mjs</code>) recalcula o md5 de cada bloco copiado e compara com o do banco; todos conferem. A lista está abaixo.</li>
+    <li><strong>Impressão digital dos dados.</strong> O banco calcula um md5 para cada bloco de dados. O conferidor que acompanha a página (<code class="q">CLAUDE_conferir_dados_da_pagina.mjs</code>) recalcula o md5 de cada bloco copiado e compara com o do banco; 16 conferem e 2 (obras e juri) diferem só pela retirada descrita abaixo. A lista está abaixo.</li>
     <li><strong>Medido duas vezes.</strong> A consulta rodou às 17:46 (votação aberta) e às 17:57 (encerrada). Os 14 blocos de votos saíram idênticos: nenhum voto entrou nem mudou entre as duas.</li>
   </ul>
+  <p>Atualização de 11/12/2026: enquanto o recurso da obra OB-0032 está em análise, o perfil e a cidade dessa obra foram retirados dos blocos obras e juri desta página. Por isso o md5 desses dois blocos deixou de coincidir com o calculado pelo banco em 09/12/2026; os demais conferem. Nenhum número foi alterado.</p>
   <div class="tscroll"><table id="tbMd5"></table></div>
 </section>
 
