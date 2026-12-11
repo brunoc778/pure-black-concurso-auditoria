@@ -11,7 +11,7 @@
   var jm = S.jmeta.split(","), jurados = S.jurados.split(";").map(function (r) { var p = r.split(","); return p[1].charAt(0).toUpperCase() + p[1].slice(1); });
   var J = S.juri.split(";").map(function (r) {
     var p = r.split(",");
-    return { c: p[0], ig: "@" + p[1], pos: +p[2], media: p[3], crit: p.slice(4, 8), notas: p[8].split("|").map(function (n) { return n.split("/"); }) };
+    return { c: p[0], ig: p[1] ? "@" + p[1] : "", pos: +p[2], media: p[3], crit: p.slice(4, 8), notas: p[8].split("|").map(function (n) { return n.split("/"); }) };
   });
   var J1 = J[0], OJ = D.O(J1.c);
   if (J1.c !== K.juri || J1.pos !== 1) throw new Error("vencedor do júri não bate com o pacote de votos");

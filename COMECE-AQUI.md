@@ -5,6 +5,7 @@ Pasta **pública** com o código e os dados da página do resultado do concurso 
 - **Página no ar:** https://corun.com.br/pure-black/competicao/resultado/
 - **Relatório técnico da obra OB-0032:** https://corun.com.br/pure-black/competicao/resultado/relatorio-tecnico.html
 - **Estado (09/12/2026):** resultado preliminar publicado. Recursos até 15/12/2026 às 18h; resultado definitivo a partir de 17/12/2026 às 18h, como diz o regulamento.
+- **Alteração de 11/12/2026:** enquanto corre o recurso do participante da obra OB-0032, o @ do Instagram e a cidade dele foram retirados das duas páginas (blocos `obras` e `juri` de `dados.js` e o relatório técnico). Nenhum número mudou. Os md5 de `dados.js` continuam os que o banco calculou em 09/12 sobre o dado original; por isso o conferidor acusa `obras` e `juri`, e só esses dois. Md5 dos blocos como estão agora: `obras` 43fea04db45925d773fe52409e33c468 e `juri` c253028752e50f8c3c15261c75b453ed.
 
 ## O que tem aqui
 

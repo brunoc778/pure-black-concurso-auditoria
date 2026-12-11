@@ -13,7 +13,7 @@
     fechou: "09/12/2026 às 17:55", ultimoVoto: "09/12/2026 às 17:45"
   };
   D.obras = rows("obras").map(function (r) {
-    return { c: r[0], ig: "@" + r[1], cid: r[2], v: +r[3], ips: +r[4], ses: +r[5], g10: +r[6], d3: +r[7], uni: +r[8], art: +r[9], u3: +r[10], nota: r[11], pj: +r[12] };
+    return { c: r[0], ig: r[1] ? "@" + r[1] : "", cid: r[2], v: +r[3], ips: +r[4], ses: +r[5], g10: +r[6], d3: +r[7], uni: +r[8], art: +r[9], u3: +r[10], nota: r[11], pj: +r[12] };
   }).sort(function (a, b) { return b.v - a.v || a.pj - b.pj; });   /* empate em votos: melhor colocação no júri (item 7.6) */
   D.O = function (c) { return D.obras.filter(function (o) { return o.c === c; })[0]; };
   D.A = D.O(D.alvo);
